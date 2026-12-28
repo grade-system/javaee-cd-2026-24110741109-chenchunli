@@ -19,6 +19,7 @@ public class UserDao {
             u.setUsername(rs.getString("username"));
             u.setDisplayName(rs.getString("display_name"));
             u.setRole(rs.getString("role"));
+            u.setStudentNo(rs.getString("student_no"));
             u.setPasswordHash(rs.getString("password_hash"));
             u.setSalt(rs.getString("salt"));
             return u;
@@ -26,7 +27,7 @@ public class UserDao {
     };
 
     public User findByUsername(String username) {
-        String sql = "select id, username, display_name, role, password_hash, salt "
+        String sql = "select id, username, display_name, role, student_no, password_hash, salt "
                 + "from app_user where username = ?";
         return DBUtil.queryOne(sql, ROW_MAPPER, username);
     }

@@ -44,6 +44,14 @@ public class ScoreRecordService {
         return scoreRecordDao.findSubjectStats();
     }
 
+    /** 学生端：按学号查询本人成绩；学号为空视为越权或参数异常 */
+    public List<ScoreRecord> listByStudentNo(String studentNo) {
+        if (studentNo == null || studentNo.trim().isEmpty()) {
+            throw new IllegalArgumentException("当前账号未绑定学号，无法查询成绩");
+        }
+        return scoreRecordDao.findByStudentNo(studentNo.trim());
+    }
+
     public ScoreRecord get(int id) {
         return scoreRecordDao.findById(id);
     }

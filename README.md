@@ -46,13 +46,14 @@
 
 ## 三、核心功能
 
-1. **登录与退出**：教师账号登录（口令 PBKDF2 加盐哈希存储），未登录访问成绩页自动跳转；会话 30 分钟超时。
+1. **登录与退出（双角色）**：教师与学生账号登录（口令 PBKDF2 加盐哈希存储），登录后按角色跳转（教师 → `/scores`，学生 → `/my-scores`）；未登录访问受保护页自动跳登录页，会话 30 分钟超时。
 2. **成绩录入**：学号、姓名、班级、科目、分数（0~100），前端必填 + 后端二次校验。
 3. **成绩列表**：按科目精确筛选、按学号/姓名模糊搜索、每页 10 条分页，显示记录数、平均分、及格率。
 4. **成绩修改（留痕）**：修改必须填写修改人；同一条修改在**同一事务**内更新成绩并写入 `score_change_log`。
 5. **修改记录查询**：按学号过滤最近的修改留痕（默认最近 50 条）。
 6. **科目统计**：一条聚合 SQL 输出各科目人数、平均分、最高分、最低分、及格率。
 7. **健康检查**：`GET /health` 返回 JSON（200/503），包含数据库连通性、记录数、版本与构建时间。
+8. **学生自助查询**：学生登录后只能看到本人成绩（科目、班级、分数、是否及格、录入/修改时间）与本人汇总（科目数、总分、平均分、及格科目数）；接口不接受学号参数，学生访问管理端路径一律重定向回学生页。
 
 ### 业务规则（后端强制，前端仅做提示）
 
@@ -63,6 +64,7 @@
 | 修改成绩必须填写修改人 | `ScoreRecordService.updateScore()` |
 | 修改成绩与写留痕必须同成败 | `ScoreRecordDao.updateWithLog()`（`setAutoCommit(false)` + 回滚） |
 | 数据库密码缺失时快速失败并提示修法 | `DBUtil.getConnection()` |
+| 学生只能看本人成绩（越权防护） | `MyScoresServlet`（学号取自会话）+ `AuthFilter`（按角色分流） |
 
 ## 四、仓库目录结构
 
@@ -88,11 +90,11 @@ javaee-cd-2026-24110741109-chenchunli
    │  ├─ dao/        ScoreRecordDao、UserDao（全部 SQL 与结果集映射）
    │  ├─ service/    ScoreRecordService（校验、事务编排、统计口径）、UserService（登录校验）
    │  ├─ servlet/    ScoreRecordServlet(/scores)、StatsServlet(/stats)、HealthServlet(/health)、
-   │  │              LoginServlet(/login)、LogoutServlet(/logout)
-   │  ├─ filter/     EncodingFilter（UTF-8）、AuthFilter（登录拦截 /scores、/stats）
+   │  │              LoginServlet(/login)、LogoutServlet(/logout)、MyScoresServlet(/my-scores)
+   │  ├─ filter/     EncodingFilter（UTF-8）、AuthFilter（登录拦截 + 师生角色分流）
    │  └─ util/       DBUtil（连接、参数化查询、配置读取）、PasswordUtil（PBKDF2 哈希/校验）
    ├─ main/resources/  db.properties（密码留空）、db.properties.template、build.properties
-   ├─ main/webapp/     login.jsp、list.jsp、add.jsp、edit.jsp、logs.jsp、stats.jsp、WEB-INF/web.xml
+   ├─ main/webapp/     login.jsp、list.jsp、add.jsp、edit.jsp、logs.jsp、stats.jsp、my-scores.jsp、WEB-INF/web.xml
    └─ test/java/       ScoreRecordServiceTest（6 个单元测试）
 ```
 
@@ -127,9 +129,10 @@ curl http://localhost:8080/class-score/health
 
 默认登录账号（由 `db/class_score.sql` 写入，**部署后请立即修改**）：
 
-| 用户名 | 初始密码 | 角色 |
-|---|---|---|
-| teacher | 123456 | TEACHER |
+| 用户名 | 初始密码 | 角色 | 说明 |
+|---|---|---|---|
+| teacher | 123456 | TEACHER | 可查看全部成绩、录入、修改、看统计与留痕 |
+| 24110741101 | 123456 | STUDENT | 绑定学号 24110741101，只能查看本人成绩（`/my-scores`） |
 
 
 ## 六、部署方式

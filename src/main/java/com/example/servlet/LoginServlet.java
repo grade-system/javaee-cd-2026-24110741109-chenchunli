@@ -24,7 +24,8 @@ public class LoginServlet extends HttpServlet {
             throws ServletException, IOException {
         HttpSession session = request.getSession(false);
         if (session != null && session.getAttribute("loginUser") != null) {
-            response.sendRedirect(request.getContextPath() + "/scores");
+            User logged = (User) session.getAttribute("loginUser");
+            response.sendRedirect(request.getContextPath() + (logged.isStudent() ? "/my-scores" : "/scores"));
             return;
         }
         request.getRequestDispatcher("login.jsp").forward(request, response);
@@ -44,7 +45,7 @@ public class LoginServlet extends HttpServlet {
             HttpSession session = request.getSession(true);
             session.setAttribute("loginUser", user);
             session.setMaxInactiveInterval(30 * 60);
-            response.sendRedirect(request.getContextPath() + "/scores");
+            response.sendRedirect(request.getContextPath() + (user.isStudent() ? "/my-scores" : "/scores"));
         } catch (IllegalArgumentException e) {
             forwardError(request, response, e.getMessage());
         }

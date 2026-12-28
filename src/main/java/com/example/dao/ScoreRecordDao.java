@@ -118,6 +118,14 @@ public class ScoreRecordDao {
         return DBUtil.queryOne(sql, ROW_MAPPER, id);
     }
 
+    /** 学生端：按学号查询本人成绩，按科目排序 */
+    public List<ScoreRecord> findByStudentNo(String studentNo) {
+        String sql = "select id, student_no, student_name, class_name, subject, score, "
+                + "create_time, modifier, update_time from score_record "
+                + "where student_no = ? order by subject";
+        return DBUtil.query(sql, ROW_MAPPER, studentNo);
+    }
+
     public int insert(ScoreRecord record) {
         String sql = "insert into score_record(student_no, student_name, class_name, subject, score) "
                 + "values(?, ?, ?, ?, ?)";

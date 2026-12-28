@@ -35,6 +35,7 @@
 | 10 | 2026-11-26 | 处理数据库密码配置 | 初版把密码写进 `db.properties` 并提交 | 改为密码留空 + 环境变量注入，空密码快速失败 |
 | 11 | 2026-12-28 | 课程设计文档整改 | 生成需求/架构/测试文档初稿，部分字段与实际表结构不符（漏 `uk_student_subject`） | 对照 `db/class_score.sql` 与源码逐条核对后修正；文档按 需求/设计/测试 重组 |
 | 12 | 2026-12-28 | 补登录与权限（需求 v0.2 F8/AC-1） | 建议引入 Spring Security 做登录，或用明文+MD5 存口令 | 拒绝：Spring Security 会带入 Jakarta/Spring 依赖链并改变 WAR 形态；MD5 可被彩虹表反查。改为 `AuthFilter` + `app_user` 表 + PBKDF2WithHmacSHA1（JDK 8 自带）加盐哈希，零新增依赖；实测未登录 302、错误口令提示、登录后 200 |
+| 13 | 2026-12-28 | 加学生角色与学生端（需求 v0.3 F9/AC-13~AC-16） | 建议学生页用 `/scores?studentNo=xxx` 传参复用列表 Servlet，并“前端隐藏按钮即可” | 拒绝：URL 带学号可被改成他人学号造成越权，隐藏按钮也不构成权限控制。改为独立 `MyScoresServlet(/my-scores)`，学号只从会话取；`AuthFilter` 按角色分流（学生访问 `/scores`、`/stats` → `/my-scores`，教师访问 `/my-scores` → `/scores`）；`app_user` 增 `student_no` 绑定学号。实测 AC-13~AC-16 四条全通过 |
 
 > 完整逐条对话（含 Prompt 原文摘要）见 [docs/AI_LOG-详细记录.md](docs/AI_LOG-详细记录.md)。
 

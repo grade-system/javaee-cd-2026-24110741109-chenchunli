@@ -13,11 +13,13 @@ CREATE TABLE app_user (
     id            INT PRIMARY KEY AUTO_INCREMENT,
     username      VARCHAR(32)  NOT NULL COMMENT '登录名',
     display_name  VARCHAR(50)  NOT NULL COMMENT '显示名称',
-    role          VARCHAR(20)  NOT NULL DEFAULT 'TEACHER' COMMENT '角色',
+    role          VARCHAR(20)  NOT NULL DEFAULT 'TEACHER' COMMENT '角色：TEACHER/STUDENT',
     password_hash VARCHAR(128) NOT NULL COMMENT 'PBKDF2WithHmacSHA1 哈希（Base64）',
     salt          VARCHAR(64)  NOT NULL COMMENT '随机盐（Base64）',
+    student_no    VARCHAR(20)  DEFAULT NULL COMMENT '学生角色绑定的学号，教师为 NULL',
     create_time   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    UNIQUE KEY uk_username (username)
+    UNIQUE KEY uk_username (username),
+    KEY idx_student_no (student_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE score_record (
@@ -53,10 +55,14 @@ INSERT INTO score_record(student_no, student_name, class_name, subject, score) V
 ('24110741109', '陈春丽', '软件工程2班', 'Java EE', 95.0),
 ('24110741110', '周七', '软件工程2班', 'Java EE', 58.0);
 
--- 初始教师账号：teacher / 123456（PBKDF2WithHmacSHA1，20000 次迭代，16 字节随机盐）
--- 部署后请立即修改口令：可用 src/test 下的 PasswordUtil 生成新的 salt 与 hash 后 update 本表
-INSERT INTO app_user(username, display_name, role, password_hash, salt) VALUES
-('teacher', '陈春丽', 'TEACHER', 'XIkD9qw7dQkjLYppp/xeL5V+oo52v/5JARuKfRokPTw=', 'Floqrf2HNxgSq0h4bd94Wg==');
+-- 初始账号：
+--   教师 teacher / 123456（可看全部数据、录入与修改）
+--   学生 24110741101 / 123456（只能查看本人成绩）
+-- 均为 PBKDF2WithHmacSHA1，20000 次迭代，16 字节随机盐
+-- 部署后请立即修改口令：可用 PasswordUtil 生成新的 salt 与 hash 后 update 本表
+INSERT INTO app_user(username, display_name, role, student_no, password_hash, salt) VALUES
+('teacher', '陈春丽', 'TEACHER', NULL, 'XIkD9qw7dQkjLYppp/xeL5V+oo52v/5JARuKfRokPTw=', 'Floqrf2HNxgSq0h4bd94Wg=='),
+('24110741101', '张三', 'STUDENT', '24110741101', 'IFWPfz3ohZmAy3RFXFWS855N1p5YZbBpe7ANSu0H/ZA=', 'JzlIWpI0KCt0o35Es+G1hQ==');
 
 -- 最小权限数据库账号：应用只拥有 class_score 库的权限
 CREATE USER IF NOT EXISTS 'score_user'@'localhost' IDENTIFIED BY 'Score@2026';
