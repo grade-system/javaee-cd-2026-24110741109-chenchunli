@@ -46,7 +46,8 @@ javaee-cd-2026-24110741109-chenchunli
 ├─ docs/
 │  ├─ 需求/                       # 需求规格说明书（含版本演进）
 │  ├─ 设计/                       # 架构设计、数据库设计、接口清单
-│  └─ 测试/                       # 测试用例集、测试报告、缺陷登记
+│  ├─ 测试/                       # 测试用例集、测试报告、缺陷登记
+│  └─ 答辩/                       # 演示脚本、工程总结报告
 ├─ scripts/                      # 部署与自检脚本
 └─ src/main
    ├─ java/com/example
@@ -158,6 +159,7 @@ mvn -B dependency:tree | grep -i servlet
 | 数据库设计说明书 | [docs/设计/数据库设计说明书.md](docs/设计/数据库设计说明书.md) |
 | 接口清单 | [docs/设计/接口清单.md](docs/设计/接口清单.md) |
 | 测试用例集 / 测试报告 / 缺陷登记 | [docs/测试/](docs/测试/) |
+| 演示脚本 / 工程总结报告 | [docs/答辩/](docs/答辩/) |
 | 部署手册 | [DEPLOY.md](DEPLOY.md) |
 | AI 协作日志 | [AI_LOG.md](AI_LOG.md) |
 
