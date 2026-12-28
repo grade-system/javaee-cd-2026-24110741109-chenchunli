@@ -46,12 +46,13 @@
 
 ## 三、核心功能
 
-1. **成绩录入**：学号、姓名、班级、科目、分数（0~100），前端必填 + 后端二次校验。
-2. **成绩列表**：按科目精确筛选、按学号/姓名模糊搜索、每页 10 条分页，显示记录数、平均分、及格率。
-3. **成绩修改（留痕）**：修改必须填写修改人；同一条修改在**同一事务**内更新成绩并写入 `score_change_log`。
-4. **修改记录查询**：按学号过滤最近的修改留痕（默认最近 50 条）。
-5. **科目统计**：一条聚合 SQL 输出各科目人数、平均分、最高分、最低分、及格率。
-6. **健康检查**：`GET /health` 返回 JSON（200/503），包含数据库连通性、记录数、版本与构建时间。
+1. **登录与退出**：教师账号登录（口令 PBKDF2 加盐哈希存储），未登录访问成绩页自动跳转；会话 30 分钟超时。
+2. **成绩录入**：学号、姓名、班级、科目、分数（0~100），前端必填 + 后端二次校验。
+3. **成绩列表**：按科目精确筛选、按学号/姓名模糊搜索、每页 10 条分页，显示记录数、平均分、及格率。
+4. **成绩修改（留痕）**：修改必须填写修改人；同一条修改在**同一事务**内更新成绩并写入 `score_change_log`。
+5. **修改记录查询**：按学号过滤最近的修改留痕（默认最近 50 条）。
+6. **科目统计**：一条聚合 SQL 输出各科目人数、平均分、最高分、最低分、及格率。
+7. **健康检查**：`GET /health` 返回 JSON（200/503），包含数据库连通性、记录数、版本与构建时间。
 
 ### 业务规则（后端强制，前端仅做提示）
 
@@ -83,14 +84,15 @@ javaee-cd-2026-24110741109-chenchunli
 │  └─ tomcat-setenv.sh.template  # Tomcat 9 环境变量模板（DB_URL/USERNAME/PASSWORD）
 └─ src/
    ├─ main/java/com/example
-   │  ├─ entity/     ScoreRecord、ScoreChangeLog、SubjectStat
-   │  ├─ dao/        ScoreRecordDao（全部 SQL 与结果集映射）
-   │  ├─ service/    ScoreRecordService（校验、事务编排、统计口径）
-   │  ├─ servlet/    ScoreRecordServlet(/scores)、StatsServlet(/stats)、HealthServlet(/health)
-   │  ├─ filter/     EncodingFilter（UTF-8）
-   │  └─ util/       DBUtil（连接、参数化查询、配置读取）
+   │  ├─ entity/     ScoreRecord、ScoreChangeLog、SubjectStat、User
+   │  ├─ dao/        ScoreRecordDao、UserDao（全部 SQL 与结果集映射）
+   │  ├─ service/    ScoreRecordService（校验、事务编排、统计口径）、UserService（登录校验）
+   │  ├─ servlet/    ScoreRecordServlet(/scores)、StatsServlet(/stats)、HealthServlet(/health)、
+   │  │              LoginServlet(/login)、LogoutServlet(/logout)
+   │  ├─ filter/     EncodingFilter（UTF-8）、AuthFilter（登录拦截 /scores、/stats）
+   │  └─ util/       DBUtil（连接、参数化查询、配置读取）、PasswordUtil（PBKDF2 哈希/校验）
    ├─ main/resources/  db.properties（密码留空）、db.properties.template、build.properties
-   ├─ main/webapp/     list.jsp、add.jsp、edit.jsp、logs.jsp、stats.jsp、WEB-INF/web.xml
+   ├─ main/webapp/     login.jsp、list.jsp、add.jsp、edit.jsp、logs.jsp、stats.jsp、WEB-INF/web.xml
    └─ test/java/       ScoreRecordServiceTest（6 个单元测试）
 ```
 
@@ -123,6 +125,13 @@ curl http://localhost:8080/class-score/health
 
 可选环境变量（优先级高于 `db.properties`）：`DB_URL`、`DB_USERNAME`、`DB_PASSWORD`。
 
+默认登录账号（由 `db/class_score.sql` 写入，**部署后请立即修改**）：
+
+| 用户名 | 初始密码 | 角色 |
+|---|---|---|
+| teacher | 123456 | TEACHER |
+
+
 ## 六、部署方式
 
 完整步骤、部署工件清单与故障分支见 **[DEPLOY.md](DEPLOY.md)**：
@@ -143,7 +152,6 @@ mvn -B dependency:tree | grep -i servlet
 
 ## 八、已知不足
 
-- **未实现登录与角色权限**（缺陷 D-06）：需求 v0.2 的 F8/AC-1 已定义，代码尚未实现；计划在 `filter` 层增加 `AuthFilter` + 口令加盐哈希的用户表。见 [docs/测试/缺陷登记.md](docs/测试/缺陷登记.md)。
 - 统计口径为全量学生（不区分学期），多学期场景需要增加 `term` 字段。
 - 空表场景（TC-07）尚未在测试库实测，答辩前补一次回归。
 

@@ -34,6 +34,7 @@
 | 9 | 2026-11-25 | 部署脚本与自检 | 给出 `deploy_war.sh`、`check_deploy.sh` 初稿 | 增加 root 属主 sudo 兜底、等待解压轮询、自动调 `/health` |
 | 10 | 2026-11-26 | 处理数据库密码配置 | 初版把密码写进 `db.properties` 并提交 | 改为密码留空 + 环境变量注入，空密码快速失败 |
 | 11 | 2026-12-28 | 课程设计文档整改 | 生成需求/架构/测试文档初稿，部分字段与实际表结构不符（漏 `uk_student_subject`） | 对照 `db/class_score.sql` 与源码逐条核对后修正；文档按 需求/设计/测试 重组 |
+| 12 | 2026-12-28 | 补登录与权限（需求 v0.2 F8/AC-1） | 建议引入 Spring Security 做登录，或用明文+MD5 存口令 | 拒绝：Spring Security 会带入 Jakarta/Spring 依赖链并改变 WAR 形态；MD5 可被彩虹表反查。改为 `AuthFilter` + `app_user` 表 + PBKDF2WithHmacSHA1（JDK 8 自带）加盐哈希，零新增依赖；实测未登录 302、错误口令提示、登录后 200 |
 
 > 完整逐条对话（含 Prompt 原文摘要）见 [docs/AI_LOG-详细记录.md](docs/AI_LOG-详细记录.md)。
 

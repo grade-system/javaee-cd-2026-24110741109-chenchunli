@@ -4,8 +4,21 @@
 CREATE DATABASE IF NOT EXISTS class_score DEFAULT CHARACTER SET utf8mb4;
 USE class_score;
 
+DROP TABLE IF EXISTS app_user;
 DROP TABLE IF EXISTS score_change_log;
 DROP TABLE IF EXISTS score_record;
+
+-- 登录用户表：只存盐与哈希，不存明文口令
+CREATE TABLE app_user (
+    id            INT PRIMARY KEY AUTO_INCREMENT,
+    username      VARCHAR(32)  NOT NULL COMMENT '登录名',
+    display_name  VARCHAR(50)  NOT NULL COMMENT '显示名称',
+    role          VARCHAR(20)  NOT NULL DEFAULT 'TEACHER' COMMENT '角色',
+    password_hash VARCHAR(128) NOT NULL COMMENT 'PBKDF2WithHmacSHA1 哈希（Base64）',
+    salt          VARCHAR(64)  NOT NULL COMMENT '随机盐（Base64）',
+    create_time   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    UNIQUE KEY uk_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE score_record (
     id           INT PRIMARY KEY AUTO_INCREMENT,
@@ -39,6 +52,11 @@ INSERT INTO score_record(student_no, student_name, class_name, subject, score) V
 ('24110741104', '赵六', '软件工程2班', 'Java EE', 52.0),
 ('24110741109', '陈春丽', '软件工程2班', 'Java EE', 95.0),
 ('24110741110', '周七', '软件工程2班', 'Java EE', 58.0);
+
+-- 初始教师账号：teacher / 123456（PBKDF2WithHmacSHA1，20000 次迭代，16 字节随机盐）
+-- 部署后请立即修改口令：可用 src/test 下的 PasswordUtil 生成新的 salt 与 hash 后 update 本表
+INSERT INTO app_user(username, display_name, role, password_hash, salt) VALUES
+('teacher', '陈春丽', 'TEACHER', 'XIkD9qw7dQkjLYppp/xeL5V+oo52v/5JARuKfRokPTw=', 'Floqrf2HNxgSq0h4bd94Wg==');
 
 -- 最小权限数据库账号：应用只拥有 class_score 库的权限
 CREATE USER IF NOT EXISTS 'score_user'@'localhost' IDENTIFIED BY 'Score@2026';

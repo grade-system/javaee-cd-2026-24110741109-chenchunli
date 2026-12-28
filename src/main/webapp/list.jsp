@@ -36,7 +36,12 @@
 <body>
 <div class="topbar">
   <h2 style="margin:0;">班级学生成绩管理</h2>
-  <div style="color:#666;font-size:14px;">JavaEE8 + Servlet + JSP + JDBC + Tomcat9</div>
+  <div style="color:#666;font-size:14px;">
+    <c:if test="${not empty sessionScope.loginUser}">
+      ${sessionScope.loginUser.displayName}（${sessionScope.loginUser.role}）
+      <a href="${pageContext.request.contextPath}/logout" style="color:#1976d2;margin-left:10px;text-decoration:none;">退出登录</a>
+    </c:if>
+  </div>
 </div>
 
 <c:if test="${param.ok == 1}">
