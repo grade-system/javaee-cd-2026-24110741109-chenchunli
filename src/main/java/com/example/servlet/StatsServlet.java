@@ -1,7 +1,6 @@
 package com.example.servlet;
 
-import com.example.entity.SubjectStat;
-import com.example.service.ScoreRecordService;
+import com.example.service.ScoreService;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -9,21 +8,19 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.List;
 
-/**
- * 科目统计页：按科目聚合平均分、最高分、最低分与及格率
- */
+/** 教师端统计：科目维度与班级维度 */
 @WebServlet("/stats")
 public class StatsServlet extends HttpServlet {
 
-    private final ScoreRecordService scoreRecordService = new ScoreRecordService();
+    private final ScoreService scoreService = new ScoreService();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        List<SubjectStat> stats = scoreRecordService.subjectStats();
-        request.setAttribute("stats", stats);
-        request.getRequestDispatcher("stats.jsp").forward(request, response);
+        request.setAttribute("subjectStats", scoreService.subjectStats());
+        request.setAttribute("classStats", scoreService.classStats());
+        request.setAttribute("totalRecords", scoreService.countAll());
+        request.getRequestDispatcher("/WEB-INF/views/stats.jsp").forward(request, response);
     }
 }

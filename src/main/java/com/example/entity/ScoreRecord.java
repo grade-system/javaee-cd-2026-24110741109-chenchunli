@@ -2,20 +2,23 @@ package com.example.entity;
 
 import java.util.Date;
 
-/**
- * 成绩记录实体：对应 score_record 表
- */
+/** 成绩记录 */
 public class ScoreRecord {
 
     private Integer id;
     private String studentNo;
     private String studentName;
+    private Integer classId;
     private String className;
     private String subject;
     private Double score;
     private Date createTime;
     private String modifier;
     private Date updateTime;
+
+    public boolean isPass() {
+        return score != null && score >= 60;
+    }
 
     public Integer getId() {
         return id;
@@ -39,6 +42,14 @@ public class ScoreRecord {
 
     public void setStudentName(String studentName) {
         this.studentName = studentName;
+    }
+
+    public Integer getClassId() {
+        return classId;
+    }
+
+    public void setClassId(Integer classId) {
+        this.classId = classId;
     }
 
     public String getClassName() {

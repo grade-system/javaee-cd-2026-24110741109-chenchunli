@@ -1,0 +1,27 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<div class="topbar">
+  <div class="brand">学生成绩管理系统</div>
+  <div class="nav">
+    <c:if test="${sessionScope.loginUser.admin}">
+      <a href="${pageContext.request.contextPath}/admin/overview">数据总览</a>
+      <a href="${pageContext.request.contextPath}/admin/users">用户管理</a>
+      <a href="${pageContext.request.contextPath}/admin/classes">班级管理</a>
+      <a href="${pageContext.request.contextPath}/admin/subjects">科目管理</a>
+      <a href="${pageContext.request.contextPath}/admin/status">系统状态</a>
+    </c:if>
+    <c:if test="${sessionScope.loginUser.teacher}">
+      <a href="${pageContext.request.contextPath}/scores">成绩管理</a>
+      <a href="${pageContext.request.contextPath}/stats">科目统计</a>
+    </c:if>
+    <c:if test="${sessionScope.loginUser.student}">
+      <a href="${pageContext.request.contextPath}/my-scores">我的成绩</a>
+    </c:if>
+  </div>
+  <div class="user">
+    <span>${sessionScope.loginUser.realName}</span>
+    <span class="role-tag">${sessionScope.loginUser.roleLabel}</span>
+    <a href="${pageContext.request.contextPath}/password">修改密码</a>
+    <a href="${pageContext.request.contextPath}/logout">退出登录</a>
+  </div>
+</div>

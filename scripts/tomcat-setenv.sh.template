@@ -7,7 +7,7 @@
 #   chmod +x /opt/tomcat/bin/setenv.sh
 #   /opt/tomcat/bin/shutdown.sh && /opt/tomcat/bin/startup.sh
 
-export DB_URL="jdbc:mysql://127.0.0.1:3306/class_score?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true"
+export DB_URL="jdbc:mysql://127.0.0.1:3306/scoreweb?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true"
 export DB_USERNAME="score_user"
 export DB_PASSWORD="Score@2026"
 

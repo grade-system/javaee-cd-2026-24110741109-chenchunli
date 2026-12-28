@@ -1,0 +1,135 @@
+/* 学生成绩管理系统 - 公共样式 */
+* { box-sizing: border-box; }
+body {
+    font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+    margin: 0;
+    background: #f5f7fa;
+    color: #24303f;
+}
+a { color: #1976d2; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border-bottom: 1px solid #e3e8ef;
+    padding: 0 26px;
+    height: 58px;
+}
+.topbar .brand { font-size: 18px; font-weight: bold; color: #1565c0; }
+.topbar .nav { display: flex; gap: 4px; }
+.topbar .nav a {
+    padding: 8px 12px;
+    border-radius: 4px;
+    color: #48566a;
+    font-size: 14px;
+}
+.topbar .nav a:hover { background: #eef4fd; text-decoration: none; }
+.topbar .nav a.active { background: #1976d2; color: #fff; }
+.topbar .user { font-size: 13px; color: #6b7785; display: flex; gap: 10px; align-items: center; }
+.role-tag {
+    display: inline-block; padding: 1px 8px; border-radius: 10px;
+    background: #e8f0fe; color: #1565c0; font-size: 12px;
+}
+
+.container { max-width: 1180px; margin: 22px auto 60px; padding: 0 20px; }
+h2 { font-size: 20px; margin: 0 0 16px; }
+h3 { font-size: 16px; margin: 22px 0 10px; }
+
+.card {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+}
+
+.stats { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.stat {
+    flex: 1 1 160px;
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 8px;
+    padding: 12px 16px;
+}
+.stat .label { color: #7b8794; font-size: 13px; }
+.stat .value { font-size: 22px; font-weight: bold; color: #1565c0; margin-top: 4px; }
+
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { border-bottom: 1px solid #edf0f4; padding: 9px 10px; text-align: center; font-size: 14px; }
+th { background: #f7f9fc; color: #5b6b7c; font-weight: 600; }
+tr:hover td { background: #fafcff; }
+
+.btn {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid #d3dae3;
+    background: #fff;
+    color: #3c4a5a;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+.btn:hover { background: #f3f6fa; text-decoration: none; }
+.btn-primary { background: #1976d2; border-color: #1976d2; color: #fff; }
+.btn-primary:hover { background: #1565c0; }
+.btn-danger { background: #fff; border-color: #e0b4b4; color: #c62828; }
+.btn-danger:hover { background: #fdecea; }
+.btn-sm { padding: 3px 9px; font-size: 12px; }
+
+.filter { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.filter label { font-size: 13px; color: #5b6b7c; }
+input[type=text], input[type=password], input[type=number], select {
+    padding: 6px 8px;
+    border: 1px solid #cfd8e3;
+    border-radius: 4px;
+    font-size: 14px;
+    background: #fff;
+}
+input:focus, select:focus { outline: 2px solid #cfe3fb; border-color: #1976d2; }
+
+.form-row { margin-bottom: 14px; }
+.form-row label { display: block; font-size: 13px; color: #5b6b7c; margin-bottom: 5px; }
+.form-row input, .form-row select { width: 320px; max-width: 100%; }
+.form-actions { margin-top: 18px; display: flex; gap: 10px; }
+
+.alert { padding: 10px 14px; border-radius: 5px; margin-bottom: 14px; font-size: 14px; }
+.alert-error { background: #fdecea; border: 1px solid #f5c6cb; color: #c62828; }
+.alert-ok { background: #e8f5e9; border: 1px solid #c8e6c9; color: #2e7d32; }
+
+.badge-pass { color: #2e7d32; font-weight: bold; }
+.badge-fail { color: #c62828; font-weight: bold; }
+.badge-off { color: #8a94a3; }
+
+.pager { margin-top: 14px; font-size: 14px; color: #5b6b7c; display: flex; gap: 6px; align-items: center; }
+.pager a, .pager span.cur {
+    display: inline-block; padding: 3px 10px; border: 1px solid #d3dae3;
+    border-radius: 4px; color: #1976d2; background: #fff;
+}
+.pager span.cur { background: #1976d2; color: #fff; border-color: #1976d2; }
+
+.empty { color: #8a94a3; padding: 18px 4px; font-size: 14px; }
+
+/* 学生端趋势条 */
+.bar { position: relative; height: 20px; background: #eef2f7; border-radius: 10px; overflow: hidden; min-width: 160px; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, #64b5f6, #1976d2); }
+.bar-fill.fail { background: linear-gradient(90deg, #ef9a9a, #c62828); }
+.trend-diff.up { color: #2e7d32; }
+.trend-diff.down { color: #c62828; }
+
+/* 登录页 */
+.login-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #e3f2fd, #f5f7fa 60%);
+}
+.login-box {
+    width: 380px; background: #fff; border-radius: 10px; padding: 28px 30px 24px;
+    box-shadow: 0 8px 30px rgba(21, 101, 192, .12);
+}
+.login-box h1 { font-size: 20px; margin: 0 0 6px; color: #1565c0; }
+.login-box p.sub { color: #8a94a3; font-size: 13px; margin: 0 0 20px; }
+.login-box .form-row input { width: 100%; }
+.login-box .btn-primary { width: 100%; padding: 9px; font-size: 15px; }
+.login-hint { margin-top: 16px; font-size: 12px; color: #8a94a3; line-height: 1.7; }

@@ -8,7 +8,6 @@ import javax.servlet.FilterConfig;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
-import javax.servlet.annotation.WebFilter;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
@@ -16,16 +15,11 @@ import java.io.IOException;
 
 /**
  * 登录与角色校验过滤器：
- * 1) 未登录访问受保护路径时重定向到登录页；
- * 2) 学生（STUDENT）只能访问 /my-scores，访问 /scores、/stats 一律跳回学生页；
- * 3) 教师（TEACHER）访问 /my-scores 时跳回管理页。
- * 白名单：/login、/logout、/health（健康检查供部署自检使用，不需要登录）。
+ * 1) 未登录访问受保护路径 → 登录页；
+ * 2) 按路径前缀做角色隔离：/admin/** 仅管理员，/scores、/stats 仅教师，/my-scores 仅学生；
+ * 3) 角色不符时重定向到该角色自己的首页，避免越权读取。
  */
-@WebFilter(urlPatterns = {"/scores", "/stats", "/my-scores"})
 public class AuthFilter implements Filter {
-
-    private static final String STUDENT_HOME = "/my-scores";
-    private static final String TEACHER_HOME = "/scores";
 
     @Override
     public void init(FilterConfig filterConfig) {
@@ -38,7 +32,10 @@ public class AuthFilter implements Filter {
         HttpServletResponse resp = (HttpServletResponse) response;
         String path = req.getRequestURI().substring(req.getContextPath().length());
 
-        if ("/health".equals(path) || "/login".equals(path) || "/logout".equals(path)) {
+        // 公开资源：登录页、登录提交、退出、健康检查、静态资源
+        if ("/login".equals(path) || "/logout".equals(path) || "/health".equals(path)
+                || path.startsWith("/css/") || path.startsWith("/js/") || path.startsWith("/images/")
+                || "/favicon.ico".equals(path)) {
             chain.doFilter(request, response);
             return;
         }
@@ -50,16 +47,37 @@ public class AuthFilter implements Filter {
             return;
         }
 
-        // 角色分流：防止学生越权访问管理端，也防止教师误入学生页
-        if (user.isStudent() && !STUDENT_HOME.equals(path)) {
-            resp.sendRedirect(req.getContextPath() + STUDENT_HOME);
+        // 根路径直接按角色跳到首页
+        if ("/".equals(path) || path.isEmpty()) {
+            resp.sendRedirect(req.getContextPath() + user.homePath());
             return;
         }
-        if (!user.isStudent() && STUDENT_HOME.equals(path)) {
-            resp.sendRedirect(req.getContextPath() + TEACHER_HOME);
+
+        if (needsAdmin(path) && !user.isAdmin()) {
+            resp.sendRedirect(req.getContextPath() + user.homePath());
+            return;
+        }
+        if (needsTeacher(path) && !user.isTeacher()) {
+            resp.sendRedirect(req.getContextPath() + user.homePath());
+            return;
+        }
+        if (needsStudent(path) && !user.isStudent()) {
+            resp.sendRedirect(req.getContextPath() + user.homePath());
             return;
         }
         chain.doFilter(request, response);
+    }
+
+    private boolean needsAdmin(String path) {
+        return path.startsWith("/admin/");
+    }
+
+    private boolean needsTeacher(String path) {
+        return "/scores".equals(path) || "/stats".equals(path);
+    }
+
+    private boolean needsStudent(String path) {
+        return "/my-scores".equals(path);
     }
 
     @Override

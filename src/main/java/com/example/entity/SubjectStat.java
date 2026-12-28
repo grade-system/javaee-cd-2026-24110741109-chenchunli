@@ -1,16 +1,21 @@
 package com.example.entity;
 
-/**
- * 科目统计结果（只读）：条数、平均分、最高分、最低分、及格率
- */
+/** 科目统计结果 */
 public class SubjectStat {
 
     private String subject;
-    private int total;
-    private double average;
-    private double maxScore;
-    private double minScore;
-    private int passCount;
+    private Integer total;
+    private Double average;
+    private Double maxScore;
+    private Double minScore;
+    private Integer passCount;
+
+    public double getPassRate() {
+        if (total == null || total == 0) {
+            return 0;
+        }
+        return passCount * 100.0 / total;
+    }
 
     public String getSubject() {
         return subject;
@@ -20,48 +25,43 @@ public class SubjectStat {
         this.subject = subject;
     }
 
-    public int getTotal() {
+    public Integer getTotal() {
         return total;
     }
 
-    public void setTotal(int total) {
+    public void setTotal(Integer total) {
         this.total = total;
     }
 
-    public double getAverage() {
+    public Double getAverage() {
         return average;
     }
 
-    public void setAverage(double average) {
+    public void setAverage(Double average) {
         this.average = average;
     }
 
-    public double getMaxScore() {
+    public Double getMaxScore() {
         return maxScore;
     }
 
-    public void setMaxScore(double maxScore) {
+    public void setMaxScore(Double maxScore) {
         this.maxScore = maxScore;
     }
 
-    public double getMinScore() {
+    public Double getMinScore() {
         return minScore;
     }
 
-    public void setMinScore(double minScore) {
+    public void setMinScore(Double minScore) {
         this.minScore = minScore;
     }
 
-    public int getPassCount() {
+    public Integer getPassCount() {
         return passCount;
     }
 
-    public void setPassCount(int passCount) {
+    public void setPassCount(Integer passCount) {
         this.passCount = passCount;
-    }
-
-    /** 及格率（>=60 分）；条数为 0 时返回 0，避免除零 */
-    public double getPassRate() {
-        return total == 0 ? 0 : passCount * 100.0 / total;
     }
 }

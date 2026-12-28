@@ -2,9 +2,7 @@ package com.example.entity;
 
 import java.util.Date;
 
-/**
- * 成绩修改留痕：对应 score_change_log 表
- */
+/** 成绩变更留痕 */
 public class ScoreChangeLog {
 
     private Integer id;
@@ -13,8 +11,13 @@ public class ScoreChangeLog {
     private String subject;
     private Double oldScore;
     private Double newScore;
+    private String operation;
     private String operator;
     private Date changeTime;
+
+    public String getOperationLabel() {
+        return "DELETE".equals(operation) ? "删除" : "修改";
+    }
 
     public Integer getId() {
         return id;
@@ -62,6 +65,14 @@ public class ScoreChangeLog {
 
     public void setNewScore(Double newScore) {
         this.newScore = newScore;
+    }
+
+    public String getOperation() {
+        return operation;
+    }
+
+    public void setOperation(String operation) {
+        this.operation = operation;
     }
 
     public String getOperator() {

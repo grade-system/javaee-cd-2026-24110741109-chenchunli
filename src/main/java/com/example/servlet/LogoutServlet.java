@@ -7,9 +7,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
-/**
- * 退出登录：清除会话后回到登录页
- */
+/** 退出登录：清空会话后回到登录页 */
 @WebServlet("/logout")
 public class LogoutServlet extends HttpServlet {
 

@@ -1,5 +1,6 @@
 package com.example.servlet;
 
+import com.example.common.AppException;
 import com.example.entity.User;
 import com.example.service.UserService;
 
@@ -12,7 +13,7 @@ import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
 /**
- * 登录控制层：GET 展示登录页，POST 校验账号口令并写入会话
+ * 登录控制层：GET 展示登录页，POST 校验并写入会话，登录后按角色跳转
  */
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
@@ -23,12 +24,14 @@ public class LoginServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         HttpSession session = request.getSession(false);
-        if (session != null && session.getAttribute("loginUser") != null) {
-            User logged = (User) session.getAttribute("loginUser");
-            response.sendRedirect(request.getContextPath() + (logged.isStudent() ? "/my-scores" : "/scores"));
-            return;
+        if (session != null) {
+            User user = (User) session.getAttribute("loginUser");
+            if (user != null) {
+                response.sendRedirect(request.getContextPath() + user.homePath());
+                return;
+            }
         }
-        request.getRequestDispatcher("login.jsp").forward(request, response);
+        request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
     }
 
     @Override
@@ -37,24 +40,15 @@ public class LoginServlet extends HttpServlet {
         String username = request.getParameter("username");
         String password = request.getParameter("password");
         try {
-            User user = userService.authenticate(username, password);
-            if (user == null) {
-                forwardError(request, response, "用户名或密码错误");
-                return;
-            }
+            User user = userService.login(username, password);
             HttpSession session = request.getSession(true);
             session.setAttribute("loginUser", user);
             session.setMaxInactiveInterval(30 * 60);
-            response.sendRedirect(request.getContextPath() + (user.isStudent() ? "/my-scores" : "/scores"));
-        } catch (IllegalArgumentException e) {
-            forwardError(request, response, e.getMessage());
+            response.sendRedirect(request.getContextPath() + user.homePath());
+        } catch (AppException e) {
+            request.setAttribute("error", e.getMessage());
+            request.setAttribute("username", username);
+            request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
         }
-    }
-
-    private void forwardError(HttpServletRequest request, HttpServletResponse response, String message)
-            throws ServletException, IOException {
-        request.setAttribute("error", message);
-        request.setAttribute("username", request.getParameter("username"));
-        request.getRequestDispatcher("login.jsp").forward(request, response);
     }
 }
