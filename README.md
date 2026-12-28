@@ -2,19 +2,32 @@
 
 > 课程设计仓库：`javaee-cd-2026-24110741109-chenchunli`
 > 作者：陈春丽（24110741109，软件工程 2 班）
+> **题目编号**：`________`（问卷星抽题记录，答辩前填写题目编号与名称）
 
 基于 **Java EE 8（`javax.*`）** 的班级成绩管理系统，使用传统 **Servlet + JSP + JDBC** 分层实现，
 部署形态为 **WAR + Tomcat 9 + MySQL 8**。项目不使用 Spring / MyBatis 等框架，全部代码可以在报告中逐行复查。
 
 ## 一、文档索引
 
-| 文档 | 路径 | 内容 |
+| 类别 | 文档 | 路径 |
 |---|---|---|
-| 需求文档 | [docs/需求文档.md](docs/需求文档.md) | 角色、功能需求与验收标准、业务规则、非功能需求、范围外说明 |
-| 架构与数据库文档 | [docs/架构与数据库设计.md](docs/架构与数据库设计.md) | 分层架构、类职责、请求流程、事务设计、表结构与索引 |
-| AI 使用日志 | [AI_LOG.md](AI_LOG.md) | AI 协作记录、采纳/拒绝理由、版本冲突纠正（详表见 [docs/ai-log.md](docs/ai-log.md)） |
-| 部署手册 | [DEPLOY.md](DEPLOY.md) | 从零部署步骤、部署工件清单、12 条故障分支 |
-| 数据库脚本 | [sql/class_score.sql](sql/class_score.sql) | 建库建表、最小权限账号、6 条初始数据 |
+| 需求 | 需求规格说明书 **v0.1**（需求冻结稿） | [docs/需求/需求规格说明书-v0.1.md](docs/需求/需求规格说明书-v0.1.md) |
+| 需求 | 需求规格说明书 **v0.2**（迭代稿，含异常流程与验收标准） | [docs/需求/需求规格说明书-v0.2.md](docs/需求/需求规格说明书-v0.2.md) |
+| 设计 | 架构设计说明书（分层/模块/部署图 + 6 条 ADR） | [docs/设计/架构设计说明书.md](docs/设计/架构设计说明书.md) |
+| 设计 | 数据库设计说明书（E-R、表结构、索引、事务） | [docs/设计/数据库设计说明书.md](docs/设计/数据库设计说明书.md) |
+| 设计 | 接口清单（路由、参数、返回、错误码） | [docs/设计/接口清单.md](docs/设计/接口清单.md) |
+| 测试 | 测试用例集（TC-01~TC-20、UT-01~UT-06） | [docs/测试/测试用例集.md](docs/测试/测试用例集.md) |
+| 测试 | 测试报告（19/20 通过，含执行证据） | [docs/测试/测试报告.md](docs/测试/测试报告.md) |
+| 测试 | 缺陷登记与回归记录（D-01~D-08） | [docs/测试/缺陷登记.md](docs/测试/缺陷登记.md) |
+| 过程 | AI 使用日志（要素：时间/工具/目的/提示要点/产出/采纳与修改） | [AI_LOG.md](AI_LOG.md)、[docs/AI_LOG-详细记录.md](docs/AI_LOG-详细记录.md) |
+| 部署 | 部署手册（工件清单 + 12 条故障分支） | [DEPLOY.md](DEPLOY.md) |
+| 数据 | 建库脚本与初始化数据 | [db/class_score.sql](db/class_score.sql) |
+
+### AI 工具使用声明
+
+本项目使用 **Trae（IDE 内置 AI 编程助手，模型 DeepSeek-V4.1-Flash）** 辅助生成代码骨架、SQL 片段、部署脚本与文档初稿。
+所有 AI 产出均经人工审查（重点检查是否越到 `jakarta.*` / Tomcat 10）、本地构建与运行验证后才进入仓库，
+协作过程逐条记录在 [AI_LOG.md](AI_LOG.md)，未采纳的建议与原因一并记录。
 
 ## 二、技术栈
 
@@ -50,32 +63,35 @@
 | 修改成绩与写留痕必须同成败 | `ScoreRecordDao.updateWithLog()`（`setAutoCommit(false)` + 回滚） |
 | 数据库密码缺失时快速失败并提示修法 | `DBUtil.getConnection()` |
 
-## 四、分层目录结构
+## 四、仓库目录结构
 
 ```
 javaee-cd-2026-24110741109-chenchunli
-├─ README.md                     # 本文件
-├─ AI_LOG.md                     # AI 使用日志
+├─ README.md                     # 本文件（题目编号、技术栈、运行步骤、目录说明、AI 声明）
+├─ AI_LOG.md                     # AI 协作日志（时间/工具/目的/提示要点/产出/采纳与修改）
 ├─ DEPLOY.md                     # 从零部署手册（含 12 条故障分支）
+├─ db/class_score.sql            # 建库建表 + 最小权限账号 + 初始数据
 ├─ docs/
-│  ├─ 需求文档.md
-│  ├─ 架构与数据库设计.md
-│  └─ ai-log.md                  # AI 协作原始对话记录
-├─ sql/class_score.sql           # 建库建表 + 最小权限账号 + 初始数据
+│  ├─ 需求/                       # 需求规格说明书 v0.1、v0.2（版本演进）
+│  ├─ 设计/                       # 架构设计说明书、数据库设计说明书、接口清单
+│  ├─ 测试/                       # 测试用例集、测试报告、缺陷登记与回归
+│  ├─ AI_LOG-详细记录.md           # AI 协作原始对话记录
+│  └─ 实验过程/                    # 课程实验阶段的过程材料
 ├─ scripts/
 │  ├─ deploy_war.sh              # 复制 WAR、清理旧目录、等解压、调 /health
 │  ├─ check_deploy.sh            # 进程/端口/解压/健康/业务页 5 项自检
 │  └─ tomcat-setenv.sh.template  # Tomcat 9 环境变量模板（DB_URL/USERNAME/PASSWORD）
-└─ src/main
-   ├─ java/com/example
+└─ src/
+   ├─ main/java/com/example
    │  ├─ entity/     ScoreRecord、ScoreChangeLog、SubjectStat
    │  ├─ dao/        ScoreRecordDao（全部 SQL 与结果集映射）
    │  ├─ service/    ScoreRecordService（校验、事务编排、统计口径）
    │  ├─ servlet/    ScoreRecordServlet(/scores)、StatsServlet(/stats)、HealthServlet(/health)
    │  ├─ filter/     EncodingFilter（UTF-8）
    │  └─ util/       DBUtil（连接、参数化查询、配置读取）
-   ├─ resources/     db.properties（密码留空）、db.properties.template、build.properties
-   └─ webapp/        list.jsp、add.jsp、edit.jsp、logs.jsp、stats.jsp、WEB-INF/web.xml
+   ├─ main/resources/  db.properties（密码留空）、db.properties.template、build.properties
+   ├─ main/webapp/     list.jsp、add.jsp、edit.jsp、logs.jsp、stats.jsp、WEB-INF/web.xml
+   └─ test/java/       ScoreRecordServiceTest（6 个单元测试）
 ```
 
 ## 五、本地开发启动
@@ -88,7 +104,7 @@ git clone https://github.com/grade-system/javaee-cd-2026-24110741109-chenchunli.
 cd javaee-cd-2026-24110741109-chenchunli
 
 # 2. 初始化数据库（建库、建表、建最小权限账号、插入 6 条示例数据）
-mysql -uroot -p < sql/class_score.sql
+mysql -uroot -p < db/class_score.sql
 
 # 3. 配置数据库密码：不要写进 db.properties，用环境变量
 export DB_PASSWORD='Score@2026'      # Windows: set DB_PASSWORD=Score@2026
@@ -112,7 +128,7 @@ curl http://localhost:8080/class-score/health
 完整步骤、部署工件清单与故障分支见 **[DEPLOY.md](DEPLOY.md)**：
 
 - 环境要求：JDK 8 + Tomcat 9 + MySQL 8（Linux 服务器）
-- 三步部署：`sql/class_score.sql` → `scripts/tomcat-setenv.sh.template` 配置密码 → `scripts/deploy_war.sh`
+- 三步部署：`db/class_score.sql` → `scripts/tomcat-setenv.sh.template` 配置密码 → `scripts/deploy_war.sh`
 - 部署后自检：`scripts/check_deploy.sh`（输出 `PASS=5 FAIL=0` 表示全部通过）
 - 故障分支：端口冲突、数据库连接失败、Tomcat 版本不对、WAR 未解压、上下文路径错误、root 属主导致解压失败等 12 条
 
@@ -127,5 +143,17 @@ mvn -B dependency:tree | grep -i servlet
 
 ## 八、已知不足
 
-- 未实现登录与角色权限，默认按“单一教师”使用；如需扩展，可在 `filter` 层增加会话校验。
+- **未实现登录与角色权限**（缺陷 D-06）：需求 v0.2 的 F8/AC-1 已定义，代码尚未实现；计划在 `filter` 层增加 `AuthFilter` + 口令加盐哈希的用户表。见 [docs/测试/缺陷登记.md](docs/测试/缺陷登记.md)。
 - 统计口径为全量学生（不区分学期），多学期场景需要增加 `term` 字段。
+- 空表场景（TC-07）尚未在测试库实测，答辩前补一次回归。
+
+## 九、测试与验证
+
+```bash
+mvn -B test                      # 6 个单元测试，当前 6/6 通过
+mysql -uroot -p < db/class_score.sql
+curl http://localhost:8080/class-score/health
+./scripts/check_deploy.sh        # 部署后 5 项自检
+```
+
+测试结果与缺陷记录见 [docs/测试/测试报告.md](docs/测试/测试报告.md)；接口定义见 [docs/设计/接口清单.md](docs/设计/接口清单.md)。

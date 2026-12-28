@@ -15,25 +15,27 @@
 1. **AI 生成**：一次性给出完整上下文（版本、包名要求、目录结构、已有代码），要求“只输出可编译的完整文件”。
 2. **审查**：逐行检查包名（`javax` vs `jakarta`）、依赖版本、SQL 是否参数化、异常是否吞掉、是否引入框架。
 3. **运行验证**：`mvn -B clean package` → 部署到 Tomcat 9 → `curl /health` → 浏览器走一遍业务流程（录入、筛选、修改、留痕）。
-4. **记录**：把“问什么、AI 怎么答、我改了什么、为什么”写进本文件与 `docs/ai-log.md`。
+4. **记录**：把“问什么、AI 怎么答、我改了什么、为什么”写进本文件与 `docs/AI_LOG-详细记录.md`。
 
-## 二、关键协作记录（摘要）
+## 二、关键协作记录
 
-| 序号 | 任务 | AI 输出 | 我的处置与理由 |
-|---|---|---|---|
-| 1 | 生成 `/scores` Servlet | 完整代码，但 `import jakarta.servlet.*`，并建议“升级 Tomcat 10” | 全部改回 `javax.servlet.*`。Tomcat 9 不存在 jakarta 包，升级会破坏课程基线 |
-| 2 | 查询 `score_record` 的 DAO | 每个方法 `DriverManager` 新建连接，try-finally 关闭 | 抽出 `DBUtil` 模板方法与 `RowMapper`，DAO 只留 SQL 与映射，减少重复与漏关连接 |
-| 3 | JSP 遍历成绩并标记及格 | `c:forEach + c:choose` 片段，未格式化时间 | 采用，补 `fmt:formatDate` |
-| 4 | 平均分与及格率 | 建议在 JSP 用 `<% %>` 脚本片段循环计算 | 拒绝。统计放 Service，Servlet 设 request 属性，JSP 只展示 |
-| 5 | 中文姓名乱码 | 建议每个 Servlet 手动 `setCharacterEncoding("UTF-8")` | 改为统一 `EncodingFilter` 映射 `/*`，避免遗漏 |
-| 6 | 修改成绩并留痕 | 给出 update + insert 两段独立代码 | 合并为 `updateWithLog` 单事务：`setAutoCommit(false)` + `for update` 行锁 + 失败回滚 |
-| 7 | 分页 | 只给 `limit offset` 查询 | 补充同条件 `count(*)`，避免总数与列表口径不一致；改用 SQL 聚合统计 |
-| 8 | 健康检查 | 建议引入 Spring Boot Actuator `/actuator/health` | 拒绝。项目是传统 WAR，引入 Actuator 会带入 Spring Boot 依赖并改变部署方式；改为 30 行 Servlet |
-| 9 | 部署脚本与自检 | 给出 `deploy_war.sh`、`check_deploy.sh` 初稿 | 增加 root 属主目录的 sudo 兜底、等待解压轮询、自动调用 `/health` |
-| 10 | 数据库密码 | 初版把密码写进 `db.properties` 并提交 | 改为密码留空 + 环境变量注入（`bin/setenv.sh`），`DBUtil` 空密码时快速失败 |
-| 11 | 课程设计文档 | 生成需求/架构文档初稿，部分字段与实际表结构不符（如漏 `uk_student_subject`） | 对照 `sql/class_score.sql` 与源码逐条核对后修正 |
+字段说明：**时间**为实际对话日期，**目的**为当时要解决的问题，**产出摘要**为 AI 给出的主要内容，**采纳与修改**为人工处置结果。
 
-> 完整逐条对话（含 Prompt 原文摘要）见 [docs/ai-log.md](docs/ai-log.md)。
+| 序号 | 时间 | 目的（提示要点） | 产出摘要 | 采纳与修改 |
+|---|---|---|---|---|
+| 1 | 2026-11-10 | 生成 `/scores` Servlet，明确要求 JavaEE8（javax） | 完整 Servlet，但 `import jakarta.servlet.*`，并建议“升级 Tomcat 10” | 全部改回 `javax.servlet.*` 后重建，页面 200。理由：Tomcat 9 不存在 jakarta 包 |
+| 2 | 2026-11-10 | 写 `score_record` 的查询 DAO | 每个方法 `DriverManager` 新建连接，try-finally 关闭 | 抽出 `DBUtil` 模板方法与 `RowMapper`，DAO 只留 SQL 与映射 |
+| 3 | 2026-11-11 | JSP 遍历成绩并标记及格 | `c:forEach + c:choose` 片段，未格式化时间 | 采用，补 `fmt:formatDate` |
+| 4 | 2026-11-11 | 计算平均分与及格率 | 建议在 JSP 用 `<% %>` 脚本片段循环计算 | 拒绝。统计放 Service，JSP 只展示；后续改为 SQL 聚合 |
+| 5 | 2026-11-12 | 解决中文姓名乱码 | 建议每个 Servlet 手动 `setCharacterEncoding("UTF-8")` | 改为统一 `EncodingFilter` 映射 `/*`，避免遗漏 |
+| 6 | 2026-11-18 | 修改成绩并留痕 | 给出 update + insert 两段独立代码 | 合并为 `updateWithLog` 单事务：`for update` 行锁 + 失败回滚 |
+| 7 | 2026-11-19 | 列表分页 | 只给 `limit offset` 查询 | 补同条件 `count(*)`；统计改 SQL 聚合，避免口径不一致 |
+| 8 | 2026-11-24 | 部署后健康检查 | 建议引入 Spring Boot Actuator `/actuator/health` | 拒绝（会带入 Spring 依赖、改变 WAR 部署）；改为 30 行 Servlet |
+| 9 | 2026-11-25 | 部署脚本与自检 | 给出 `deploy_war.sh`、`check_deploy.sh` 初稿 | 增加 root 属主 sudo 兜底、等待解压轮询、自动调 `/health` |
+| 10 | 2026-11-26 | 处理数据库密码配置 | 初版把密码写进 `db.properties` 并提交 | 改为密码留空 + 环境变量注入，空密码快速失败 |
+| 11 | 2026-12-28 | 课程设计文档整改 | 生成需求/架构/测试文档初稿，部分字段与实际表结构不符（漏 `uk_student_subject`） | 对照 `db/class_score.sql` 与源码逐条核对后修正；文档按 需求/设计/测试 重组 |
+
+> 完整逐条对话（含 Prompt 原文摘要）见 [docs/AI_LOG-详细记录.md](docs/AI_LOG-详细记录.md)。
 
 ## 三、AI 在版本问题上的错误建议与纠正
 

@@ -12,7 +12,7 @@
 | 部署后自检脚本 | `scripts/check_deploy.sh` | 5 项检查：进程 / 端口 / 解压 / 健康 / 业务页 |
 | 环境变量模板 | `scripts/tomcat-setenv.sh.template` | 数据库地址、账号、密码注入 Tomcat 9 |
 | 配置模板 | `src/main/resources/db.properties.template` | 数据库连接参数说明与默认值 |
-| 数据库初始化脚本 | `sql/class_score.sql` | 建库、建表、建最小权限账号、导入 6 条数据 |
+| 数据库初始化脚本 | `db/class_score.sql` | 建库、建表、建最小权限账号、导入 6 条数据 |
 | 健康检查接口 | `src/main/java/com/example/servlet/HealthServlet.java` | `GET /health` 返回 JSON 与 200/503 |
 | 部署文档 | `DEPLOY.md` | 本文档 |
 
@@ -49,7 +49,7 @@ ls -lh target/class-score.war
 1. 上传并执行初始化脚本（自动建库、建表、创建最小权限账号 `score_user`、导入 6 条成绩）：
 
 ```bash
-scp sql/class_score.sql dev@<服务器IP>:~/class_score.sql
+scp db/class_score.sql dev@<服务器IP>:~/class_score.sql
 ssh dev@<服务器IP>
 sudo mysql --defaults-file=/etc/mysql/debian.cnf < ~/class_score.sql
 # 或服务器 root 有密码时：mysql -uroot -p < ~/class_score.sql
@@ -112,7 +112,7 @@ curl -s http://localhost:8080/class-score/health
 | 8080 打不开，本机 curl 正常 | `ss -lntp \| grep 8080` 看到别的进程；宿主机 8080 已被本机 Tomcat 占用 | 改端口转发（宿主 8088→虚拟机 8080），或改 Tomcat `conf/server.xml` 的 Connector 端口 |
 | 启动即失败，日志 `Address already in use: bind` | `catalina.out` 明确报端口占用 | 同上；确认只有一个 Tomcat 实例在跑 |
 | `/health` 返回 503，error 为“数据库密码未配置” | 部署时忘记 `setenv.sh` | 写 `/opt/tomcat/bin/setenv.sh` 后重启 Tomcat；`DB_PASSWORD` 必须非空 |
-| `/health` 返回 503，error 含 `Access denied for user 'score_user'` | 密码与初始化脚本不一致 | 重跑 `sql/class_score.sql`，或修正 setenv.sh 中 `DB_PASSWORD` |
+| `/health` 返回 503，error 含 `Access denied for user 'score_user'` | 密码与初始化脚本不一致 | 重跑 `db/class_score.sql`，或修正 setenv.sh 中 `DB_PASSWORD` |
 | `/health` 返回 503，error 含 `Unknown database 'class_score'` | 未执行初始化脚本 | 按第三节初始化 |
 | `/scores` 返回 500，堆栈 `Communications link failure` | MySQL 未启动或端口不通 | `systemctl status mysql`；`ss -lnt \| grep 3306` |
 | 访问返回 404 | WAR 未复制、未解压，或上下文路径不是 `class-score` | `ls /opt/tomcat/webapps/`；用 `ls /opt/tomcat/webapps/*.war` 反查实际上下文；或 `CTX=<实际名> ./scripts/check_deploy.sh` |
