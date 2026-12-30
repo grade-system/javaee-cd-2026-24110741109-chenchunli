@@ -76,6 +76,7 @@ public class UserService {
                 throw new ServiceException("学生账号必须填写学号");
             }
             no = studentNo.trim();
+            checkStudentNoFormat(no);
             if (userDao.existsStudentNo(no, null)) {
                 throw new ServiceException("该学号已绑定其他账号");
             }
@@ -115,6 +116,7 @@ public class UserService {
                 throw new ServiceException("学生账号必须填写学号");
             }
             no = studentNo.trim();
+            checkStudentNoFormat(no);
             if (userDao.existsStudentNo(no, id)) {
                 throw new ServiceException("该学号已绑定其他账号");
             }
@@ -185,5 +187,12 @@ public class UserService {
 
     private boolean isValidRole(String role) {
         return User.ROLE_ADMIN.equals(role) || User.ROLE_TEACHER.equals(role) || User.ROLE_STUDENT.equals(role);
+    }
+
+    /** 学号格式：6~20 位数字，避免把中文、空格或字母混进业务主键 */
+    private void checkStudentNoFormat(String studentNo) {
+        if (!studentNo.matches("\\d{6,20}")) {
+            throw new ServiceException("学号必须是 6~20 位数字");
+        }
     }
 }
