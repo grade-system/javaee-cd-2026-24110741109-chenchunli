@@ -72,7 +72,8 @@ CREATE TABLE score_change_log (
     operation   VARCHAR(10) NOT NULL DEFAULT 'UPDATE' COMMENT 'UPDATE/DELETE',
     operator    VARCHAR(50) NOT NULL COMMENT '操作人',
     change_time DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    KEY idx_score (score_id)
+    KEY idx_score (score_id),
+    KEY idx_log_student (student_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='成绩变更留痕';
 
 -- ---------- 初始数据 ----------
