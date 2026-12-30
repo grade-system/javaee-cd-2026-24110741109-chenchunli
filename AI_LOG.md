@@ -38,6 +38,7 @@
 | 13 | 2026-12-28 | 加学生角色与学生端（需求 v0.3 F9/AC-13~AC-16） | 建议学生页用 `/scores?studentNo=xxx` 传参复用列表 Servlet，并“前端隐藏按钮即可” | 拒绝：URL 带学号可被改成他人学号造成越权，隐藏按钮也不构成权限控制。改为独立 `MyScoresServlet(/my-scores)`，学号只从会话取；`AuthFilter` 按角色分流（学生访问 `/scores`、`/stats` → `/my-scores`，教师访问 `/my-scores` → `/scores`）；`app_user` 增 `student_no` 绑定学号。实测 AC-13~AC-16 四条全通过 |
 | 14 | 2026-12-28 | v2 重构：管理员/教师/学生三角色完整功能（需求 v0.4） | 建议“用 Spring Security + Thymeleaf 重写”“密码用 MD5 省事”“权限在 JSP 里用 if 隐藏菜单” | 全部拒绝：Spring 栈会引入 Jakarta 依赖链并改变 WAR 形态；MD5 可被彩虹表反查；JSP 隐藏不构成权限。改为：`AuthFilter` 一处按路径前缀做 RBAC、视图统一移入 `WEB-INF/views`、口令继续 PBKDF2 加盐哈希、修改/删除与留痕同事务。实测 20 条新用例（TC-31~TC-50）全部通过 |
 | 15 | 2026-12-28 | 按第 1 轮评审意见整改文档（需求 v0.5、数据库一致性核对、技术决策同步） | 生成 48 条验收用例草稿时，AI 把部分“预期”写成“页面正常显示”这类不可判定表述，并把 `modify_reason` 当作既有字段沿用 | 逐条改为可观测判定（HTTP 状态码、页面文案、库内行数/数值），并按 `show full columns` 实测确认 `modify_reason` 不存在、该字段由 `score_change_log` 承载；核对方法沉淀到《数据库设计说明书》第七节，AI 建议取舍台账同步到架构 ADR-10 |
+| 16 | 2026-12-30 | 按第 2 轮评审意见整改（索引依据、接口异常示例、校验数据、技术决策） | AI 按“Spring 习惯”建议给 `ScoreService` 加 `@Transactional`；并顺带把 `student_id`/`subject_id` 当成既有字段写进索引说明 | 两处都不采纳并留档：① 本项目非 Spring 容器，`@Transactional` 没有事务管理器与 AOP 代理不会生效，加注解只会制造“以为有事务”的假象，实际事务边界在 `ScoreDao.writeWithLog`（`setAutoCommit(false)` → `for update` → 写留痕 → commit/rollback），已写入架构 ADR-12；② 成绩表用的是 `student_no` + 科目名，不存在 `student_id`/`subject_id`，已在《数据库设计说明书》3.3 说明取舍与改造成本。另按评审建议补：留痕表加 `idx_log_student` 并用 EXPLAIN 实测命中（rows=1）、接口清单补 API-11 异常响应矩阵与越权示例、需求 3.13 补分数/学号输入数据矩阵，并新增学号格式校验（`\d{6,20}`，缺陷 D-12、用例 TC-51） |
 
 > 完整逐条对话（含 Prompt 原文摘要）见 [docs/AI_LOG-详细记录.md](docs/AI_LOG-详细记录.md)。
 
